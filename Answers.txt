@@ -1,0 +1,238 @@
+# CSE233 - Operating Systems Assignment 2
+## Answers and Explanations
+
+---
+
+## Exercise 1: Process Creation Using fork()
+
+### Code Explanation
+
+The `process_creation.c` program demonstrates process creation using the `fork()` system call.
+
+The `fork()` function creates a new child process by duplicating the calling process.
+
+- The parent process receives the child's PID.
+- The child process receives 0.
+- Both processes execute the code after the `fork()` call independently.
+
+The program uses `getpid()` to display the Process ID of each process.
+
+### Compilation and Execution
+
+```bash
+gcc src/process_creation.c -o process_creation
+./process_creation
+```
+
+### Expected Output
+
+```text
+This is the parent process. PID: <parent_PID>
+This is the child process. PID: <child_PID>
+```
+
+The actual process IDs may differ each time the program runs.
+
+---
+
+## Exercise 2: Running a Background Process
+
+### Commands
+
+```bash
+sleep 300 &
+jobs
+```
+
+### Explanation
+
+- `sleep 300` runs a process that waits for 300 seconds.
+- The `&` symbol runs the process in the background.
+- `jobs` displays the background jobs associated with the current shell.
+
+Running a process in the background allows the terminal to accept other commands without waiting for that process to finish.
+
+---
+
+## Exercise 3: Finding and Terminating a Process
+
+### Commands
+
+```bash
+sleep 300 &
+ps aux | grep sleep
+kill <PID>
+ps aux | grep sleep
+```
+
+### Explanation
+
+- `ps aux` displays information about running processes.
+- `grep sleep` filters the output to show processes containing the word "sleep".
+- `kill <PID>` sends a termination signal to the process with the specified Process ID.
+
+After terminating the process, checking again with `ps aux | grep sleep` verifies that it is no longer running.
+
+---
+
+## Exercise 4: Pausing and Resuming a Process
+
+### Commands
+
+```bash
+sleep 300 &
+kill -STOP <PID>
+ps -o pid,stat,cmd -p <PID>
+kill -CONT <PID>
+ps -o pid,stat,cmd -p <PID>
+kill <PID>
+```
+
+### Explanation
+
+- `kill -STOP <PID>` pauses the selected process.
+- `ps -o pid,stat,cmd -p <PID>` displays its PID, process state, and command.
+- The state `T` indicates that the process is stopped.
+- `kill -CONT <PID>` resumes the paused process.
+- The state usually changes to `S`, indicating that the process is sleeping.
+
+The final `kill <PID>` command terminates the process.
+
+---
+
+## Exercise 5: Linking
+
+### What is a Linker?
+
+A linker is a system program that combines compiled object files and resolves references between them to produce an executable program.
+
+In this exercise, two C source files are used:
+
+- `file1.c` contains the `hello()` function.
+- `file2.c` contains the `main()` function, which calls `hello()`.
+
+### Compilation
+
+```bash
+gcc src/file1.c src/file2.c -o output_program
+```
+
+### Execution
+
+```bash
+./output_program
+```
+
+### Output
+
+```text
+Hello from file1!
+```
+
+After modifying the message inside `file1.c`, the program is compiled again using the same command.
+
+The new output becomes:
+
+```text
+Hola Manar
+```
+
+### Explanation
+
+This demonstrates how the linker combines multiple source files into one executable and resolves the function reference between them.
+
+When a source file changes, the program must be recompiled to include the updated code.
+
+---
+
+## Exercise 6: Loading
+
+### What is a Loader?
+
+A loader is an operating system component responsible for loading an executable program into memory so that it can be executed.
+
+For dynamically linked programs, the dynamic loader also loads the required shared libraries and helps resolve their dependencies.
+
+### Compilation
+
+```bash
+gcc src/simple_program.c -o simple_program
+```
+
+### Execution
+
+```bash
+./simple_program
+```
+
+### Output
+
+```text
+This is a simple program.
+```
+
+### Inspecting Shared Libraries
+
+```bash
+ldd simple_program
+```
+
+### Explanation
+
+The `ldd` command displays the shared libraries required by the executable.
+
+For example:
+
+- `libc.so.6`: The C standard library, which provides functions such as `printf()`.
+- `linux-vdso.so.1`: A virtual shared object provided by the Linux kernel.
+- `ld-linux-x86-64.so.2`: The dynamic linker/loader on this system.
+
+This demonstrates that a dynamically linked executable may depend on external shared libraries to run.
+
+---
+
+## General Concepts
+
+### Process
+
+A process is a program in execution. It has its own process ID (PID), memory space, and execution state.
+
+### fork()
+
+`fork()` is a Linux system call used to create a new child process from an existing parent process.
+
+### Linker vs. Loader
+
+| Linker | Loader |
+|---|---|
+| Combines object files and libraries. | Loads an executable into memory. |
+| Resolves references between program components. | Prepares the program for execution. |
+| Produces an executable file. | Starts the program's execution. |
+
+### Makefile
+
+A Makefile is a file containing rules that automate the compilation and building of programs.
+
+In this assignment, GNU Make is used to compile all three executable programs:
+
+- `process_creation`
+- `output_program`
+- `simple_program`
+
+The following commands are supported:
+
+```bash
+make
+make process_creation
+make output_program
+make simple_program
+make clean
+```
+
+The `make` command builds all programs, while `make clean` removes the generated executable files.
+
+---
+
+## Conclusion
+
+This assignment demonstrates important Operating Systems concepts through practical Linux commands and C programming examples. It covers process creation and management, linking multiple source files, loading executable programs, and automating compilation using GNU Make.
